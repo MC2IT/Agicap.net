@@ -37,7 +37,7 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <summary>
 	/// The scopes to use by default when invoking the <see cref="AuthenticateAsync"/> method.
 	/// </summary>
-	public List<string> DefaultScopes { get; set; } = [Scopes.PublicApi];
+	public string[] DefaultScopes { get; set; } = [Scopes.PublicApi];
 
 	/// <summary>
 	/// Value indicating whether this client is authenticated.
@@ -97,7 +97,7 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="scopes">The delegated permissions to consent to.</param>
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The generated access token.</returns>
-	public AccessToken Authenticate(IEnumerable<string>? scopes = null, CancellationToken cancellationToken = default) =>
+	public AccessToken Authenticate(string[]? scopes = null, CancellationToken cancellationToken = default) =>
 		AuthenticateAsync(scopes, cancellationToken).GetAwaiter().GetResult();
 
 	/// <summary>
@@ -106,13 +106,13 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="scopes">The delegated permissions to consent to.</param>
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The generated access token.</returns>
-	public async Task<AccessToken> AuthenticateAsync(IEnumerable<string>? scopes = null, CancellationToken cancellationToken = default) {
-		var oauthScopes = new List<string>(scopes ?? []);
+	public async Task<AccessToken> AuthenticateAsync(string[]? scopes = null, CancellationToken cancellationToken = default) {
+		var oauthScopes = scopes ?? [];
 		using var request = NewHttpRequest(HttpMethod.Post, "auth/v1/token", content: new FormUrlEncodedContent(new Dictionary<string, string> {
 			["client_id"] = Credential.UserName,
 			["client_secret"] = Credential.Password,
 			["grant_type"] = "client_credentials",
-			["scope"] = string.Join(' ', oauthScopes.Count > 0 ? oauthScopes : DefaultScopes)
+			["scope"] = string.Join(' ', oauthScopes.Length > 0 ? oauthScopes : DefaultScopes)
 		}));
 
 		using var response = await httpClient.SendAsync(request, cancellationToken);
