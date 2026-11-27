@@ -5,6 +5,7 @@ using System.Collections.Specialized;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Web;
 
 /// <summary>
@@ -227,7 +228,7 @@ public class Client(NetworkCredential credential): IDisposable {
 
 		ProblemDetails? problemDetails;
 		try { problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>(cancellationToken); }
-		catch { problemDetails = null; }
+		catch (JsonException) { problemDetails = null; }
 
 		var reasonPhrase = string.IsNullOrWhiteSpace(problemDetails?.Title) ? response.ReasonPhrase : problemDetails.Title;
 		throw new HttpResponseException($"{(int) response.StatusCode} {reasonPhrase}".TrimEnd(), response, problemDetails);
