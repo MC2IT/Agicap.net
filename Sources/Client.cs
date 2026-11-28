@@ -235,7 +235,6 @@ public class Client(NetworkCredential credential): IDisposable {
 	private HttpRequestMessage NewHttpRequest(HttpMethod method, string requestUri, IDictionary<string, string?>? query = null, HttpContent? content = null) {
 		var request = new HttpRequestMessage(method, new Uri(BaseUrl, $"{requestUri}?{NewQueryString(query)}"));
 		if (content is not null) request.Content = content;
-		if (IsAuthenticated) request.Headers.Authorization = new("Bearer", accessToken.Value);
 		request.Headers.Add("User-Agent", UserAgent);
 		return request;
 	}
@@ -262,6 +261,8 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <returns>The received HTTP response message.</returns>
 	private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken = default) {
 		if (!IsAuthenticated) await AuthenticateAsync(cancellationToken: cancellationToken);
+		request.Headers.Authorization = new("Bearer", accessToken.Value);
+
 		var response = await httpClient.SendAsync(request, cancellationToken);
 		return await EnsureSuccessStatusCode(response, cancellationToken);
 	}
