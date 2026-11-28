@@ -10,7 +10,7 @@ public class ClientTests(TestContext testContext) {
 	[TestMethod]
 	public void Authenticate() {
 		// It should return a new access token.
-		var client = Fixtures.CreateClient();
+		using var client = Fixtures.CreateClient();
 		client.IsAuthenticated.ShouldBeFalse();
 
 		var scopes = new[] { "agicap:public-api", "public-api:manage-payment-beneficiaries", "public-api:manage-suppliers" };
@@ -22,7 +22,7 @@ public class ClientTests(TestContext testContext) {
 		accessToken.Value.ShouldMatch(@"^[A-Z\d]{64,}");
 
 		// It should throw an exception when the credentials are invalid.
-		client = new Client("FooBar", "BazQux");
-		Should.Throw<HttpRequestException>(() => client.Authenticate(cancellationToken: testContext.CancellationToken));
+		using var invalidClient = new Client("FooBar", "BazQux");
+		Should.Throw<HttpRequestException>(() => invalidClient.Authenticate(cancellationToken: testContext.CancellationToken));
 	}
 }
