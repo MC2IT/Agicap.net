@@ -127,7 +127,7 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="query">Any query information to include in the specified request URI.</param>
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The response from the HTTP server.</returns>
-	internal async Task<HttpResponseMessage> DeleteAsync(string requestUri, IDictionary<string, object?>? query = null, CancellationToken cancellationToken = default) {
+	internal async Task<HttpResponseMessage> DeleteAsync(string requestUri, IDictionary<string, string?>? query = null, CancellationToken cancellationToken = default) {
 		using var request = NewHttpRequest(HttpMethod.Delete, requestUri, query);
 		return await SendAsync(request, cancellationToken);
 	}
@@ -148,7 +148,7 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="query">Any query information to include in the specified request URI.</param>
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The deserialized response body.</returns>
-	internal async Task<T> GetAsync<T>(string requestUri, IDictionary<string, object?>? query = null, CancellationToken cancellationToken = default) {
+	internal async Task<T> GetAsync<T>(string requestUri, IDictionary<string, string?>? query = null, CancellationToken cancellationToken = default) {
 		using var request = NewHttpRequest(HttpMethod.Get, requestUri, query);
 		using var response = await SendAsync(request, cancellationToken);
 		return (await response.Content.ReadFromJsonAsync<T>(cancellationToken))!;
@@ -163,7 +163,7 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="query">Any query information to include in the specified request URI.</param>
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The response from the HTTP server.</returns>
-	internal async Task<HttpResponseMessage> PatchAsync<T>(string requestUri, T value, IDictionary<string, object?>? query = null, CancellationToken cancellationToken = default) {
+	internal async Task<HttpResponseMessage> PatchAsync<T>(string requestUri, T value, IDictionary<string, string?>? query = null, CancellationToken cancellationToken = default) {
 		using var request = NewHttpRequest(HttpMethod.Patch, requestUri, query, JsonContent.Create(value));
 		return await SendAsync(request, cancellationToken);
 	}
@@ -177,7 +177,7 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="query">Any query information to include in the specified request URI.</param>
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The response from the HTTP server.</returns>
-	internal async Task<HttpResponseMessage> PostAsync<T>(string requestUri, T value, IDictionary<string, object?>? query = null, CancellationToken cancellationToken = default) {
+	internal async Task<HttpResponseMessage> PostAsync<T>(string requestUri, T value, IDictionary<string, string?>? query = null, CancellationToken cancellationToken = default) {
 		using var request = NewHttpRequest(HttpMethod.Post, requestUri, query, JsonContent.Create(value));
 		return await SendAsync(request, cancellationToken);
 	}
@@ -191,7 +191,7 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="query">Any query information to include in the specified request URI.</param>
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The response from the HTTP server.</returns>
-	internal async Task<HttpResponseMessage> PutAsync<T>(string requestUri, T value, IDictionary<string, object?>? query = null, CancellationToken cancellationToken = default) {
+	internal async Task<HttpResponseMessage> PutAsync<T>(string requestUri, T value, IDictionary<string, string?>? query = null, CancellationToken cancellationToken = default) {
 		using var request = NewHttpRequest(HttpMethod.Put, requestUri, query, JsonContent.Create(value));
 		return await SendAsync(request, cancellationToken);
 	}
@@ -232,7 +232,7 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="query">Any query information to include in the specified request URI.</param>
 	/// <param name="content">The request body.</param>
 	/// <returns>The newly created HTTP request.</returns>
-	private HttpRequestMessage NewHttpRequest(HttpMethod method, string requestUri, IDictionary<string, object?>? query = null, HttpContent? content = null) {
+	private HttpRequestMessage NewHttpRequest(HttpMethod method, string requestUri, IDictionary<string, string?>? query = null, HttpContent? content = null) {
 		var request = new HttpRequestMessage(method, new Uri(BaseUrl, $"{requestUri}?{NewQueryString(query)}"));
 		if (content is not null) request.Content = content;
 		if (IsAuthenticated) request.Headers.Authorization = new("Bearer", accessToken.Value);
@@ -245,7 +245,7 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// </summary>
 	/// <param name="parameters">The query parameters whose elements are copied to the collection.</param>
 	/// <returns>The newly created query string collection.</returns>
-	private static NameValueCollection NewQueryString(IDictionary<string, object?>? parameters = null) {
+	private static NameValueCollection NewQueryString(IDictionary<string, string?>? parameters = null) {
 		var queryString = HttpUtility.ParseQueryString("");
 		if (parameters is not null)
 			foreach (var parameter in parameters)

@@ -53,11 +53,11 @@ public class AccountingPurchaseApi(Client client, int entityId) {
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The entries of the purchase journal.</returns>
 	public async Task<PaginatedList<PurchaseJournalEntry>> ReadAllAsync(DateTime? lastSynchronizationDate = null, int? pageNumber = null, int? pageSize = null, string? include = null, CancellationToken cancellationToken = default) {
-		var queryString = new Dictionary<string, object?> {
+		var queryString = new Dictionary<string, string?> {
 			["Include"] = include,
 			["LastSynchronizationDate"] = lastSynchronizationDate?.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
-			["PageNumber"] = pageNumber,
-			["PageSize"] = pageSize
+			["PageNumber"] = pageNumber?.ToString(CultureInfo.InvariantCulture),
+			["PageSize"] = pageSize?.ToString(CultureInfo.InvariantCulture)
 		};
 
 		return await client.GetAsync<PaginatedList<PurchaseJournalEntry>>(requestUri, queryString, cancellationToken);

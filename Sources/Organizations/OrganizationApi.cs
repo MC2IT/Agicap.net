@@ -1,5 +1,7 @@
 namespace Mc2it.Agicap.Organizations;
 
+using System.Globalization;
+
 /// <summary>
 /// Manages the organizations.
 /// </summary>
@@ -36,9 +38,9 @@ public class OrganizationApi(Client client) {
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The organization list.</returns>
 	public async Task<PaginatedList<Organization>> ReadAllAsync(int? pageNumber = null, int? pageSize = null, CancellationToken cancellationToken = default) {
-		var queryString = new Dictionary<string, object?> {
-			["pageNumber"] = pageNumber,
-			["pageSize"] = pageSize
+		var queryString = new Dictionary<string, string?> {
+			["pageNumber"] = pageNumber?.ToString(CultureInfo.InvariantCulture),
+			["pageSize"] = pageSize?.ToString(CultureInfo.InvariantCulture)
 		};
 
 		return await client.GetAsync<PaginatedList<Organization>>(requestUri, queryString, cancellationToken);

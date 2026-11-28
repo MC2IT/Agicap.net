@@ -129,10 +129,10 @@ public class ExportApi(Client client, int entityId) {
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The export list.</returns>
 	public async Task<CursorPaginatedList<BankJournalExportSummary>> ReadAllAsync(int size = 100, DateTime? after = null, DateTime? before = null, CancellationToken cancellationToken = default) {
-		var queryString = new Dictionary<string, object?> {
+		var queryString = new Dictionary<string, string?> {
 			["after"] = after?.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
 			["before"] = before?.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
-			["size"] = size
+			["size"] = size.ToString(CultureInfo.InvariantCulture)
 		};
 
 		return await client.GetAsync<CursorPaginatedList<BankJournalExportSummary>>($"{requestUri}/exports", queryString, cancellationToken);
