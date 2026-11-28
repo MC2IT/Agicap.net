@@ -128,10 +128,8 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The response from the HTTP server.</returns>
 	internal async Task<HttpResponseMessage> DeleteAsync(string requestUri, IDictionary<string, object?>? query = null, CancellationToken cancellationToken = default) {
-		if (!IsAuthenticated) await AuthenticateAsync(cancellationToken: cancellationToken);
 		using var request = NewHttpRequest(HttpMethod.Delete, requestUri, query);
-		var response = await httpClient.SendAsync(request, cancellationToken);
-		return await EnsureSuccessStatusCode(response, cancellationToken);
+		return await SendAsync(request, cancellationToken);
 	}
 
 	/// <summary>
@@ -151,10 +149,8 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The deserialized response body.</returns>
 	internal async Task<T> GetAsync<T>(string requestUri, IDictionary<string, object?>? query = null, CancellationToken cancellationToken = default) {
-		if (!IsAuthenticated) await AuthenticateAsync(cancellationToken: cancellationToken);
 		using var request = NewHttpRequest(HttpMethod.Get, requestUri, query);
-		using var response = await httpClient.SendAsync(request, cancellationToken);
-		await EnsureSuccessStatusCode(response, cancellationToken);
+		using var response = await SendAsync(request, cancellationToken);
 		return (await response.Content.ReadFromJsonAsync<T>(cancellationToken))!;
 	}
 
@@ -168,10 +164,8 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The response from the HTTP server.</returns>
 	internal async Task<HttpResponseMessage> PatchAsync<T>(string requestUri, T value, IDictionary<string, object?>? query = null, CancellationToken cancellationToken = default) {
-		if (!IsAuthenticated) await AuthenticateAsync(cancellationToken: cancellationToken);
 		using var request = NewHttpRequest(HttpMethod.Patch, requestUri, query, JsonContent.Create(value));
-		var response = await httpClient.SendAsync(request, cancellationToken);
-		return await EnsureSuccessStatusCode(response, cancellationToken);
+		return await SendAsync(request, cancellationToken);
 	}
 
 	/// <summary>
@@ -184,10 +178,8 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The response from the HTTP server.</returns>
 	internal async Task<HttpResponseMessage> PostAsync<T>(string requestUri, T value, IDictionary<string, object?>? query = null, CancellationToken cancellationToken = default) {
-		if (!IsAuthenticated) await AuthenticateAsync(cancellationToken: cancellationToken);
 		using var request = NewHttpRequest(HttpMethod.Post, requestUri, query, JsonContent.Create(value));
-		var response = await httpClient.SendAsync(request, cancellationToken);
-		return await EnsureSuccessStatusCode(response, cancellationToken);
+		return await SendAsync(request, cancellationToken);
 	}
 
 	/// <summary>
@@ -200,10 +192,8 @@ public class Client(NetworkCredential credential): IDisposable {
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>The response from the HTTP server.</returns>
 	internal async Task<HttpResponseMessage> PutAsync<T>(string requestUri, T value, IDictionary<string, object?>? query = null, CancellationToken cancellationToken = default) {
-		if (!IsAuthenticated) await AuthenticateAsync(cancellationToken: cancellationToken);
 		using var request = NewHttpRequest(HttpMethod.Put, requestUri, query, JsonContent.Create(value));
-		var response = await httpClient.SendAsync(request, cancellationToken);
-		return await EnsureSuccessStatusCode(response, cancellationToken);
+		return await SendAsync(request, cancellationToken);
 	}
 
 	/// <summary>
@@ -262,5 +252,17 @@ public class Client(NetworkCredential credential): IDisposable {
 				queryString.Add(parameter.Key, parameter.Value is null ? null : Convert.ToString(parameter.Value, CultureInfo.InvariantCulture));
 
 		return queryString;
+	}
+
+	/// <summary>
+	/// Sends an HTTP request.
+	/// </summary>
+	/// <param name="request">The HTTP request message to send.</param>
+	/// <param name="cancellationToken">The token to cancel the operation.</param>
+	/// <returns>The received HTTP response message.</returns>
+	private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken = default) {
+		if (!IsAuthenticated) await AuthenticateAsync(cancellationToken: cancellationToken);
+		var response = await httpClient.SendAsync(request, cancellationToken);
+		return await EnsureSuccessStatusCode(response, cancellationToken);
 	}
 }
