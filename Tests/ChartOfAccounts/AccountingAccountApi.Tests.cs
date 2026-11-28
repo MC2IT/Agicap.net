@@ -12,7 +12,7 @@ public class AccountingAccountApiTests(TestContext testContext) {
 	/// </summary>
 	private readonly AccountingAccountApi api = Fixtures.CreateClient().ChartOfAccounts.AccountingAccounts(Fixtures.EntityId);
 
-	[TestMethod]
+	[TestMethod, Timeout(30_000, CooperativeCancellation = true)]
 	public void CreateUpdateDelete() {
 		var accountingAccounts = new List<AccountingAccount> {
 			new() {
