@@ -6,9 +6,9 @@ namespace Mc2it.Agicap.TreasuryBankJournal;
 public class BankJournalExport {
 
 	/// <summary>
-	/// The index of the bank journal export in the current year.
+	/// The index of the bank journal export in the current year (starts at 1).
 	/// </summary>
-	public int BankJournalExportIndexInYear { get; set; }
+	public int BankJournalExportIndexInYear { get; set => field = Math.Max(1, value); } = 1;
 
 	/// <summary>
 	/// The entity name.
@@ -28,7 +28,7 @@ public class BankJournalExport {
 	/// <summary>
 	/// The current year when the bank journal has been exported.
 	/// </summary>
-	public int Year { get; set; }
+	public int Year { get; set; } = DateTime.Now.Year;
 }
 
 /// <summary>
@@ -70,7 +70,7 @@ public class BankJournalExportSummary {
 	/// <summary>
 	/// The year the export was done.
 	/// </summary>
-	public int ExportYear { get; set; }
+	public int ExportYear { get; set; } = DateTime.Now.Year;
 
 	/// <summary>
 	/// The index in <see cref="ExportYear"/> of the first entry in the bank journal export (starts at 1).

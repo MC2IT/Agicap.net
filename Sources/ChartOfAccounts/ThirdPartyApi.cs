@@ -38,29 +38,12 @@ public class ThirdPartyApi(Client client, int entityId) {
 	}
 
 	/// <summary>
-	/// Deletes the specified third-parties.
-	/// </summary>
-	/// <param name="thirdParties">The third-parties to delete.</param>
-	/// <param name="cancellationToken">The token to cancel the operation.</param>
-	public void Delete(IEnumerable<ThirdParty> thirdParties, CancellationToken cancellationToken = default) =>
-		DeleteAsync(thirdParties.Select(thirdParty => thirdParty.ThirdPartyCode), cancellationToken).GetAwaiter().GetResult();
-
-	/// <summary>
 	/// Deletes the third-parties with the specified codes.
 	/// </summary>
 	/// <param name="thirdPartyCodes">The codes of third-parties to delete.</param>
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	public void Delete(IEnumerable<string> thirdPartyCodes, CancellationToken cancellationToken = default) =>
 		DeleteAsync(thirdPartyCodes, cancellationToken).GetAwaiter().GetResult();
-
-	/// <summary>
-	/// Deletes the specified third-parties.
-	/// </summary>
-	/// <param name="thirdParties">The third-parties to delete.</param>
-	/// <param name="cancellationToken">The token to cancel the operation.</param>
-	/// <returns>Completes when the beneficiary has been deleted.</returns>
-	public async Task DeleteAsync(IEnumerable<ThirdParty> thirdParties, CancellationToken cancellationToken = default) =>
-		await DeleteAsync(thirdParties.Select(thirdParty => thirdParty.ThirdPartyCode), cancellationToken);
 
 	/// <summary>
 	/// Deletes the third-parties with the specified codes.
@@ -70,4 +53,21 @@ public class ThirdPartyApi(Client client, int entityId) {
 	/// <returns>Completes when the beneficiary has been deleted.</returns>
 	public async Task DeleteAsync(IEnumerable<string> thirdPartyCodes, CancellationToken cancellationToken = default) =>
 		await client.PostAsync($"{requestUri}/delete", new { ThirdPartyCodes = thirdPartyCodes }, cancellationToken: cancellationToken);
+
+	/// <summary>
+	/// Deletes the specified third-parties.
+	/// </summary>
+	/// <param name="thirdParties">The third-parties to delete.</param>
+	/// <param name="cancellationToken">The token to cancel the operation.</param>
+	public void Delete(IEnumerable<ThirdParty> thirdParties, CancellationToken cancellationToken = default) =>
+		Delete(thirdParties.Select(thirdParty => thirdParty.ThirdPartyCode), cancellationToken);
+
+	/// <summary>
+	/// Deletes the specified third-parties.
+	/// </summary>
+	/// <param name="thirdParties">The third-parties to delete.</param>
+	/// <param name="cancellationToken">The token to cancel the operation.</param>
+	/// <returns>Completes when the beneficiary has been deleted.</returns>
+	public Task DeleteAsync(IEnumerable<ThirdParty> thirdParties, CancellationToken cancellationToken = default) =>
+		DeleteAsync(thirdParties.Select(thirdParty => thirdParty.ThirdPartyCode), cancellationToken);
 }

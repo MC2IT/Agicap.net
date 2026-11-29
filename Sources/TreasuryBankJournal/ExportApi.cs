@@ -46,7 +46,7 @@ public class ExportApi(Client client, int entityId) {
 	/// <param name="entriesImported">The identifiers of bank journal entries to mark as imported.</param>
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	public void MarkAsImported(IEnumerable<Guid> entriesImported, CancellationToken cancellationToken = default) =>
-		MarkAsImportedAsync(entriesImported.Select(guid => new ImportedEntry { EntryAgicapUniqueId = guid }), cancellationToken).GetAwaiter().GetResult();
+		MarkAsImported(entriesImported.Select(guid => new ImportedEntry { EntryAgicapUniqueId = guid }), cancellationToken);
 
 	/// <summary>
 	/// Notifies Agicap that the specified bank journal entries were successfully imported in the client accounting system.
@@ -62,8 +62,8 @@ public class ExportApi(Client client, int entityId) {
 	/// <param name="entriesImported">The identifiers of bank journal entries to mark as imported.</param>
 	/// <param name="cancellationToken">The token to cancel the operation.</param>
 	/// <returns>Completes when the bank journal entries have been submitted.</returns>
-	public async Task MarkAsImportedAsync(IEnumerable<Guid> entriesImported, CancellationToken cancellationToken = default) =>
-		await MarkAsImportedAsync(entriesImported.Select(guid => new ImportedEntry { EntryAgicapUniqueId = guid }), cancellationToken);
+	public Task MarkAsImportedAsync(IEnumerable<Guid> entriesImported, CancellationToken cancellationToken = default) =>
+		MarkAsImportedAsync(entriesImported.Select(guid => new ImportedEntry { EntryAgicapUniqueId = guid }), cancellationToken);
 
 	/// <summary>
 	/// Notifies Agicap that the specified bank journal entries were successfully imported in the client accounting system.
