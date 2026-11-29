@@ -141,6 +141,24 @@ public class Client(NetworkCredential credential): IDisposable {
 	}
 
 	/// <summary>
+	/// Throws an exception if the <see cref="HttpResponseMessage.IsSuccessStatusCode"/> property for the HTTP response is <see langword="false"/>.
+	/// </summary>
+	/// <param name="response">The response from the HTTP server.</param>
+	/// <param name="cancellationToken">The token to cancel the operation.</param>
+	/// <returns>The HTTP response message if the call is successful.</returns>
+	/// <exception cref="HttpResponseException">The HTTP response is unsuccessful.</exception>
+	internal static async Task<HttpResponseMessage> EnsureSuccessStatusCode(HttpResponseMessage response, CancellationToken cancellationToken = default) {
+		if (response.IsSuccessStatusCode) return response;
+
+		ProblemDetails? problemDetails;
+		try { problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>(cancellationToken); }
+		catch (JsonException) { problemDetails = null; }
+
+		var reasonPhrase = string.IsNullOrWhiteSpace(problemDetails?.Title) ? response.ReasonPhrase : problemDetails.Title;
+		throw new HttpResponseException($"{(int) response.StatusCode} {reasonPhrase}".TrimEnd(), response, problemDetails);
+	}
+
+	/// <summary>
 	/// Sends a <c>GET</c> request to the specified URI and returns the value that results from deserializing the response body as JSON.
 	/// </summary>
 	/// <typeparam name="T">The target type to deserialize to.</typeparam>
@@ -207,24 +225,6 @@ public class Client(NetworkCredential credential): IDisposable {
 	}
 
 	/// <summary>
-	/// Throws an exception if the <see cref="HttpResponseMessage.IsSuccessStatusCode"/> property for the HTTP response is <see langword="false"/>.
-	/// </summary>
-	/// <param name="response">The response from the HTTP server.</param>
-	/// <param name="cancellationToken">The token to cancel the operation.</param>
-	/// <returns>The HTTP response message if the call is successful.</returns>
-	/// <exception cref="HttpResponseException">The HTTP response is unsuccessful.</exception>
-	private static async Task<HttpResponseMessage> EnsureSuccessStatusCode(HttpResponseMessage response, CancellationToken cancellationToken = default) {
-		if (response.IsSuccessStatusCode) return response;
-
-		ProblemDetails? problemDetails;
-		try { problemDetails = await response.Content.ReadFromJsonAsync<ProblemDetails>(cancellationToken); }
-		catch (JsonException) { problemDetails = null; }
-
-		var reasonPhrase = string.IsNullOrWhiteSpace(problemDetails?.Title) ? response.ReasonPhrase : problemDetails.Title;
-		throw new HttpResponseException($"{(int) response.StatusCode} {reasonPhrase}".TrimEnd(), response, problemDetails);
-	}
-
-	/// <summary>
 	/// Creates a new HTTP request.
 	/// </summary>
 	/// <param name="method">The HTTP method.</param>
@@ -247,8 +247,8 @@ public class Client(NetworkCredential credential): IDisposable {
 	private static NameValueCollection NewQueryString(IDictionary<string, string?>? parameters = null) {
 		var queryString = HttpUtility.ParseQueryString("");
 		if (parameters is not null)
-			foreach (var parameter in parameters)
-				queryString.Add(parameter.Key, parameter.Value is null ? null : Convert.ToString(parameter.Value, CultureInfo.InvariantCulture));
+			foreach (var parameter in parameters.Where(param => param.Value is not null))
+				queryString.Add(parameter.Key, Convert.ToString(parameter.Value, CultureInfo.InvariantCulture));
 
 		return queryString;
 	}
