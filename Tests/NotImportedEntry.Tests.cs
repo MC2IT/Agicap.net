@@ -13,7 +13,7 @@ public class NotImportedEntryTests {
 		var guid = Guid.NewGuid();
 		var notImportedEntry = new NotImportedEntry {
 			EntryAgicapUniqueId = guid,
-			Errors = { new() { ErrorMessage = "An error occurred.", ErrorType = NotImportedEntryErrorTypes.UnknownVatAccount } }
+			Errors = { new() { ErrorMessage = "An error occurred.", ErrorType = NotImportedEntryErrorType.UNKNOWN_VAT_ACCOUNT } }
 		};
 
 		var json = JsonSerializer.Serialize(notImportedEntry, JsonSerializerOptions.Web);
@@ -31,7 +31,7 @@ public class NotImportedEntryErrorTests {
 
 	[TestMethod]
 	public void ToJson() {
-		var notImportedEntryError = new NotImportedEntryError { ErrorType = NotImportedEntryErrorTypes.UnknownCurrency };
+		var notImportedEntryError = new NotImportedEntryError { ErrorType = NotImportedEntryErrorType.UNKNOWN_CURRENCY };
 		var json = JsonSerializer.Serialize(notImportedEntryError, JsonSerializerOptions.Web);
 		json.ShouldContain("\"errorType\":\"UNKNOWN_CURRENCY\"");
 		json.ShouldNotContain("\"errorMessage\"");

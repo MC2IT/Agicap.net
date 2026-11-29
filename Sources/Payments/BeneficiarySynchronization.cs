@@ -4,6 +4,36 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 /// <summary>
+/// Represents an error that occurred during the synchronization of a beneficiary.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<BeneficiarySynchronizationErrorCode>))]
+public enum BeneficiarySynchronizationErrorCode {
+	AccountNumberAlreadyUsed,
+	IncompletePostalAddress,
+	InvalidBankIdentifier,
+	InvalidBic,
+	InvalidCountry,
+	InvalidIban,
+	InvalidLocalClearingCode,
+	InvalidName,
+	MissingBankCountry,
+	NameAlreadyUsed,
+	NameAndAccountNumberAlreadyUsed,
+	SupplierNotFound,
+	UnsupportedCountry
+}
+
+/// <summary>
+/// Defines the status of a beneficiary synchronization.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<BeneficiarySynchronizationStatus>))]
+public enum BeneficiarySynchronizationStatus {
+	Running,
+	Completed,
+	CompletedWithErrors
+}
+
+/// <summary>
 /// Represents a beneficiary synchronization report.
 /// </summary>
 public class BeneficiarySynchronization {
@@ -63,34 +93,4 @@ public class BeneficiarySynchronizationError {
 	/// The zero-based index of the failing beneficiary in the submitted payload.
 	/// </summary>
 	public int RowIndex { get; set; }
-}
-
-/// <summary>
-/// Represents an error that occurred during the synchronization of a beneficiary.
-/// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<BeneficiarySynchronizationErrorCode>))]
-public enum BeneficiarySynchronizationErrorCode {
-	AccountNumberAlreadyUsed,
-	IncompletePostalAddress,
-	InvalidBankIdentifier,
-	InvalidBic,
-	InvalidCountry,
-	InvalidIban,
-	InvalidLocalClearingCode,
-	InvalidName,
-	MissingBankCountry,
-	NameAlreadyUsed,
-	NameAndAccountNumberAlreadyUsed,
-	SupplierNotFound,
-	UnsupportedCountry
-}
-
-/// <summary>
-/// Defines the status of a beneficiary synchronization.
-/// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<BeneficiarySynchronizationStatus>))]
-public enum BeneficiarySynchronizationStatus {
-	Running,
-	Completed,
-	CompletedWithErrors
 }

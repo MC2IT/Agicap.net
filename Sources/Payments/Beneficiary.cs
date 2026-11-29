@@ -3,6 +3,25 @@ namespace Mc2it.Agicap.Payments;
 using System.Text.Json.Serialization;
 
 /// <summary>
+/// Defines the uncertainty status of a beneficiary.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<UncertaintyStatus>))]
+public enum UncertaintyStatus {
+	Irrelevant,
+	NotUncertain,
+	Uncertain
+}
+
+/// <summary>
+/// Defines the validation status of a beneficiary.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ValidationStatus>))]
+public enum ValidationStatus {
+	PendingValidation,
+	Validated
+}
+
+/// <summary>
 /// Represents a beneficiary.
 /// </summary>
 public class Beneficiary {
@@ -47,23 +66,4 @@ public class Beneficiary {
 	/// </summary>
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public ValidationStatus? ValidationStatus { get; set; }
-}
-
-/// <summary>
-/// Defines the uncertainty status of a beneficiary.
-/// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<UncertaintyStatus>))]
-public enum UncertaintyStatus {
-	Irrelevant,
-	NotUncertain,
-	Uncertain
-}
-
-/// <summary>
-/// Defines the validation status of a beneficiary.
-/// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ValidationStatus>))]
-public enum ValidationStatus {
-	PendingValidation,
-	Validated
 }
